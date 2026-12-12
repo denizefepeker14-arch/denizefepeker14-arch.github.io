@@ -117,7 +117,7 @@ footer a{color:var(--cyan);text-decoration:none}
 </div>
 <header class="topbar">
   <div class="brand"><div class="logo">⌘</div><div>CYBER <span>OS</span></div></div>
-  <div style="display:flex;align-items:center;gap:10px"><button class="ghost" id="audioToggle" type="button" aria-pressed="true">♫ SES AÇIK</button><div class="status">● SYSTEM ONLINE</div></div>
+  <div class="status">● SYSTEM ONLINE</div>
 </header>
 
 <main>
@@ -177,46 +177,7 @@ footer a{color:var(--cyan);text-decoration:none}
 const $ = id => document.getElementById(id);
 
 
-// CYBER AUDIO ENGINE: sound preference is remembered; browser audio unlocks after first interaction.
-const CyberAudio = (() => {
-  let ctx=null, unlocked=false;
-  let enabled=localStorage.getItem('cyberSound') !== 'off';
-  function unlock(){
-    try{
-      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==='suspended') ctx.resume();
-      unlocked=true;
-      return true;
-    }catch(e){return false;}
-  }
-  function tone(freq, start, duration, volume=.045, type='sine', endFreq=null){
-    if(!enabled||!unlocked||!ctx)return;
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.type=type;o.frequency.setValueAtTime(freq,start);
-    if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,start+duration);
-    g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(volume,start+.025);
-    g.gain.exponentialRampToValueAtTime(.0001,start+duration);
-    o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+duration+.02);
-  }
-  function startup(){
-    if(!enabled||!unlocked||!ctx)return;
-    const t=ctx.currentTime;
-    // Original sci-fi power-up: low sweep, bright arpeggio and a soft confirmation.
-    tone(110,t,.72,.085,'sawtooth',520);
-    [[392,.18],[523,.34],[659,.50],[784,.66],[1047,.84]].forEach(([f,d])=>tone(f,t+d,.22,.075,'triangle'));
-    tone(1568,t+1.12,.42,.055,'sine');
-  }
-  function click(){if(!enabled||!unlocked||!ctx)return;const t=ctx.currentTime;tone(880,t,.075,.018,'sine');tone(1175,t+.045,.09,.012,'triangle');}
-  function set(value){enabled=value;localStorage.setItem('cyberSound',enabled?'on':'off');updateButtons();if(enabled){unlock();startup();}}
-  function updateButtons(){const label=enabled?'♫ SES AÇIK':'♫ SES KAPALI';['audioToggle','bootSound'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=label;el.setAttribute('aria-pressed',String(enabled));}});}
-  document.addEventListener('pointerdown',()=>{if(!unlocked)unlock();},{once:true});
-  document.addEventListener('keydown',()=>{if(!unlocked)unlock();},{once:true});
-  return {unlock,startup,click,set,get enabled(){return enabled;},updateButtons};
-})();
-CyberAudio.updateButtons();
-$('audioToggle').addEventListener('click',()=>CyberAudio.set(!CyberAudio.enabled));
-
-// Animated startup sequence. Audio preference is remembered; first interaction unlocks browser audio.
+// Animated startup sequence. Sound is opt-in because browsers block autoplay audio.
 (function bootSequence(){
   const screen=$('bootScreen'),fill=$('bootFill'),percent=$('bootPercent'),status=$('bootStatus'),message=$('bootMessage');
   if(!screen)return;
@@ -225,32 +186,22 @@ $('audioToggle').addEventListener('click',()=>CyberAudio.set(!CyberAudio.enabled
     [47,'NETWORK LINK','AĞ BAĞLANTISI HAZIRLANIYOR'],[69,'INTERFACE LOAD','ARAYÜZ YÜKLENİYOR'],
     [88,'SECURITY CHECK','GÜVENLİK KONTROLÜ TAMAM'],[100,'SYSTEM ONLINE','CYBER OS KULLANIMA HAZIR']
   ];
-  let started=Date.now(),finished=false,timer=null,failSafe=null;
-  function finish(){
-    if(finished)return;finished=true;
-    if(timer)clearInterval(timer);if(failSafe)clearTimeout(failSafe);
-    fill.style.width='100%';percent.textContent='100%';status.textContent='SYSTEM ONLINE';
-    message.textContent='HOŞ GELDİN • CYBER OS AKTİF';chime();
-    screen.classList.add('done');
-    setTimeout(()=>{if(screen.parentNode)screen.remove();},900);
+  let start=performance.now(),soundOn=false,audioCtx=null,finished=false;
+  function chime(){
+    if(!soundOn)return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      [440,660,880].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,audioCtx.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.07,audioCtx.currentTime+i*.11+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+i*.11+.19);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.11);o.stop(audioCtx.currentTime+i*.11+.21);});
+    }catch(e){}
   }
-  function tick(){
-    if(finished)return;
-    const p=Math.min(100,Math.floor((Date.now()-started)/40));
-    fill.style.width=p+'%';percent.textContent=String(p).padStart(2,'0')+'%';
-    const stage=[...stages].reverse().find(x=>p>=x[0]);
-    if(stage){status.textContent=stage[1];message.textContent=stage[2];}
-    if(p>=100)finish();
-  }
-  const skip=$('bootSkip');if(skip)skip.addEventListener('click',finish);
-  const sound=$('bootSound');if(sound)sound.addEventListener('click',()=>CyberAudio.set(!CyberAudio.enabled));
+  function finish(){if(finished)return;finished=true;fill.style.width='100%';percent.textContent='100%';status.textContent='SYSTEM ONLINE';message.textContent='HOŞ GELDİN • CYBER OS AKTİF';chime();setTimeout(()=>screen.classList.add('done'),650);setTimeout(()=>screen.remove(),1500);}
+  function tick(now){if(finished)return;const p=Math.min(100,Math.floor((now-start)/39));fill.style.width=p+'%';percent.textContent=String(p).padStart(2,'0')+'%';const stage=[...stages].reverse().find(x=>p>=x[0]);if(stage){status.textContent=stage[1];message.textContent=stage[2];}if(p>=100){finish();return;}requestAnimationFrame(tick);}
+  $('bootSkip').addEventListener('click',finish);
+  $('bootSound').addEventListener('click',()=>{soundOn=!soundOn;$('bootSound').textContent=soundOn?'♫ SES AÇIK':'♫ SESİ AÇ';if(soundOn){chime();}});
   screen.addEventListener('click',e=>{if(e.target===screen)finish();});
-  timer=setInterval(tick,40);
-  failSafe=setTimeout(finish,6500);
-  tick();
-})();;
-
-document.addEventListener('click',e=>{if(e.target.closest('button'))CyberAudio.click();});
+  requestAnimationFrame(tick);
+})();
 
 function updateClock(){
   const now = new Date();
@@ -314,4 +265,29 @@ setInterval(loadWeather,15*60*1000);
 
 function addMessage(text,who){
   const div=document.createElement('div');div.className='msg '+who;div.textContent=text;
-  $('chat').appendChild(div);$('cha
+  $('chat').appendChild(div);$('chat').scrollTop=$('chat').scrollHeight;
+}
+$('chatForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const q=$('question').value.trim();if(!q)return;
+  addMessage(q,'user');$('question').value='';
+  const s=q.toLocaleLowerCase('tr-TR');
+  let answer='Bu özellik Cyber AI gerçek internet bağlantısı eklendiğinde daha gelişmiş yanıtlar verecek. Şimdilik saat ve hava durumu sorularını deneyebilirsin.';
+  if(s.includes('saat')) answer='Şu an saat: '+$('clock').textContent+'.';
+  else if(s.includes('tarih')||s.includes('bugün')) answer='Bugünün tarihi: '+$('date').textContent+'.';
+  else if(s.includes('hava')||s.includes('sıcaklık')||s.includes('karacabey')){
+    const w=window.cyberWeather;
+    answer=w?'Karacabey hava durumu: '+w.temperature+'°C, '+w.condition+'. Nem: %'+w.humidity+', rüzgâr: '+w.wind+' km/sa.':
+      'Hava durumu verisi henüz yüklenmedi. Biraz sonra tekrar deneyebilirsin.';
+  }
+  setTimeout(()=>addMessage(answer,'bot'),250);
+});
+$('fullscreen').addEventListener('click',async()=>{
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){addMessage('Tarayıcı tam ekran moduna izin vermedi.','bot');}
+});
+</script>
+</body>
+</html>
