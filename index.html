@@ -225,15 +225,30 @@ $('audioToggle').addEventListener('click',()=>CyberAudio.set(!CyberAudio.enabled
     [47,'NETWORK LINK','AĞ BAĞLANTISI HAZIRLANIYOR'],[69,'INTERFACE LOAD','ARAYÜZ YÜKLENİYOR'],
     [88,'SECURITY CHECK','GÜVENLİK KONTROLÜ TAMAM'],[100,'SYSTEM ONLINE','CYBER OS KULLANIMA HAZIR']
   ];
-  let start=performance.now(),finished=false;
-  function chime(){CyberAudio.startup();}
-  function finish(){if(finished)return;finished=true;fill.style.width='100%';percent.textContent='100%';status.textContent='SYSTEM ONLINE';message.textContent='HOŞ GELDİN • CYBER OS AKTİF';chime();setTimeout(()=>screen.classList.add('done'),650);setTimeout(()=>screen.remove(),1500);}
-  function tick(now){if(finished)return;const p=Math.min(100,Math.floor((now-start)/39));fill.style.width=p+'%';percent.textContent=String(p).padStart(2,'0')+'%';const stage=[...stages].reverse().find(x=>p>=x[0]);if(stage){status.textContent=stage[1];message.textContent=stage[2];}if(p>=100){finish();return;}requestAnimationFrame(tick);}
-  $('bootSkip').addEventListener('click',finish);
-  $('bootSound').addEventListener('click',()=>CyberAudio.set(!CyberAudio.enabled));
+  let started=Date.now(),finished=false,timer=null,failSafe=null;
+  function finish(){
+    if(finished)return;finished=true;
+    if(timer)clearInterval(timer);if(failSafe)clearTimeout(failSafe);
+    fill.style.width='100%';percent.textContent='100%';status.textContent='SYSTEM ONLINE';
+    message.textContent='HOŞ GELDİN • CYBER OS AKTİF';chime();
+    screen.classList.add('done');
+    setTimeout(()=>{if(screen.parentNode)screen.remove();},900);
+  }
+  function tick(){
+    if(finished)return;
+    const p=Math.min(100,Math.floor((Date.now()-started)/40));
+    fill.style.width=p+'%';percent.textContent=String(p).padStart(2,'0')+'%';
+    const stage=[...stages].reverse().find(x=>p>=x[0]);
+    if(stage){status.textContent=stage[1];message.textContent=stage[2];}
+    if(p>=100)finish();
+  }
+  const skip=$('bootSkip');if(skip)skip.addEventListener('click',finish);
+  const sound=$('bootSound');if(sound)sound.addEventListener('click',()=>CyberAudio.set(!CyberAudio.enabled));
   screen.addEventListener('click',e=>{if(e.target===screen)finish();});
-  requestAnimationFrame(tick);
-})();
+  timer=setInterval(tick,40);
+  failSafe=setTimeout(finish,6500);
+  tick();
+})();;
 
 document.addEventListener('click',e=>{if(e.target.closest('button'))CyberAudio.click();});
 
@@ -299,9 +314,4 @@ setInterval(loadWeather,15*60*1000);
 
 function addMessage(text,who){
   const div=document.createElement('div');div.className='msg '+who;div.textContent=text;
-  $('chat').appendChild(div);$('chat').scrollTop=$('chat').scrollHeight;
-}
-$('chatForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const q=$('question').value.trim();if(!q)return;
-  addMessage(q,'user
+  $('chat').appendChild(div);$('cha
