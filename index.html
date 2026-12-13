@@ -1,195 +1,395 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
-<title>Cyber OS — Smart Dashboard</title>
+<title>CYBER OS</title>
 <style>
-:root{--bg:#07111f;--panel:rgba(13,29,49,.86);--line:rgba(55,225,220,.20);--cyan:#39f2df;--blue:#4b9dff;--text:#e8f7ff;--muted:#91aabd;--glow:0 0 24px rgba(57,242,223,.12)}
+:root{
+  --bg:#07111f;
+  --panel:rgba(13,29,49,.88);
+  --panel2:#10243a;
+  --line:rgba(55,225,220,.22);
+  --cyan:#39f2df;
+  --blue:#4b9dff;
+  --text:#e8f7ff;
+  --muted:#91aabd;
+  --glow:0 0 24px rgba(57,242,223,.12);
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,rgba(25,111,160,.22),transparent 42%),radial-gradient(ellipse at 90% 18%,rgba(0,220,200,.12),transparent 35%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(0,180,190,.18),transparent 42%),
+    radial-gradient(ellipse at 90% 18%,rgba(40,100,230,.15),transparent 38%),
+    var(--bg);
+  transition:background .35s,color .35s;
+}
+body[data-theme="purple"]{
+  --bg:#100820;
+  --panel:rgba(31,17,52,.9);
+  --panel2:#241438;
+  --line:rgba(190,100,255,.28);
+  --cyan:#d18aff;
+  --blue:#9560ff;
+  --text:#f5eaff;
+  --muted:#c0a6d8;
+  --glow:0 0 24px rgba(190,100,255,.16);
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(130,50,190,.3),transparent 42%),
+    radial-gradient(ellipse at 90% 18%,rgba(170,60,255,.16),transparent 35%),
+    var(--bg);
+}
 button{font:inherit}
-.topbar{height:70px;padding:0 clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(5,14,26,.72);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:2px}
-.logo{width:36px;height:36px;border:1px solid var(--cyan);border-radius:10px;display:grid;place-items:center;color:var(--cyan);box-shadow:var(--glow);font-size:20px}
-.brand span{color:var(--cyan)}
-.status{font-size:11px;letter-spacing:1.4px;color:var(--cyan);border:1px solid var(--line);padding:8px 11px;border-radius:30px}
-main{width:min(1180px,92%);margin:34px auto 60px}
-.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:3px;text-transform:uppercase}
-h1{font-size:clamp(28px,5vw,48px);margin:9px 0 6px;letter-spacing:-1.5px}
-.subtitle{color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:26px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--glow);backdrop-filter:blur(12px)}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.panel-title{font-size:13px;letter-spacing:1.7px;text-transform:uppercase;color:#c8e8f4}
-.pill{font-size:11px;color:var(--cyan);border:1px solid var(--line);border-radius:20px;padding:6px 9px}
-.clock{font-size:clamp(48px,8vw,78px);font-weight:700;letter-spacing:-3px;line-height:1.1;text-shadow:0 0 25px rgba(57,242,223,.22);font-variant-numeric:tabular-nums}
-.date{margin-top:10px;color:var(--muted);font-size:15px}
-.clock-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:25px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-.weather-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.temp{font-size:clamp(46px,7vw,68px);font-weight:700;letter-spacing:-3px}
-.weather-icon{font-size:55px;filter:drop-shadow(0 0 15px rgba(75,157,255,.25))}
-.condition{color:var(--muted);margin-top:0}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}
-.metric{background:rgba(16,36,58,.85);border:1px solid rgba(75,157,255,.14);padding:12px;border-radius:12px}
-.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
-.metric strong{font-size:16px}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:20px clamp(16px,4vw,42px);
+  border-bottom:1px solid var(--line);background:rgba(4,12,24,.35);
+}
+.brand{font-size:clamp(20px,4vw,28px);font-weight:900;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 16px var(--cyan)}
+.status{font-size:12px;color:var(--cyan);letter-spacing:1.5px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.small-btn,.refresh-btn{
+  color:var(--cyan);background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;cursor:pointer;
+}
+main{width:min(1100px,92%);margin:30px auto}
+.intro{margin:0 0 22px;color:var(--muted);font-size:14px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:22px;box-shadow:var(--glow);backdrop-filter:blur(10px);
+}
+.panel h2{margin:0 0 16px;font-size:14px;letter-spacing:2px;color:var(--cyan)}
+.clock-panel{grid-column:1/-1;text-align:center;padding:35px 20px}
+.clock{
+  font-size:clamp(48px,11vw,92px);font-weight:800;letter-spacing:3px;
+  color:var(--text);text-shadow:0 0 24px rgba(57,242,223,.18);
+  font-variant-numeric:tabular-nums;
+}
+body[data-theme="purple"] .clock{text-shadow:0 0 24px rgba(209,138,255,.25)}
+.date{margin-top:8px;color:var(--muted);font-size:clamp(14px,3vw,18px)}
+.weather-now{font-size:34px;font-weight:700;margin:8px 0;color:var(--text)}
+.weather-detail{color:var(--muted);line-height:1.8;font-size:14px}
 .forecast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
-.day{background:rgba(16,36,58,.65);border:1px solid rgba(75,157,255,.12);border-radius:11px;padding:10px 5px;text-align:center}
-.day small{display:block;color:var(--muted);font-size:10px}
-.day b{display:block;margin:7px 0;font-size:19px}
-.day span{font-size:11px;color:#c3d8e6}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.ghost{background:transparent;border:1px solid var(--line);color:var(--cyan);padding:9px 12px;font-size:12px;border-radius:10px;cursor:pointer}
-footer{text-align:center;color:#69869b;font-size:11px;padding:25px 10px 35px}
-footer a{color:var(--cyan);text-decoration:none}
-.error{color:#ffbd79}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.topbar{height:62px}.panel{padding:18px}.forecast{gap:5px}.day{padding:9px 2px}}
-@media(max-width:390px){.metrics{grid-template-columns:1fr 1fr}.metrics .metric:last-child{grid-column:1/-1}.status{font-size:9px}}
-.boot-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,rgba(9,47,67,.55),#020711 65%);transition:opacity .75s ease,visibility .75s ease}
-.boot-screen::before{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(57,242,223,.035) 4px 5px);animation:scan 8s linear infinite;pointer-events:none}
-.boot-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,rgba(57,242,223,.08) 50%,transparent 52%);background-size:100% 9px;opacity:.35;pointer-events:none}
-.boot-screen.done{opacity:0;visibility:hidden;pointer-events:none}
-.boot-content{position:relative;z-index:1;width:min(520px,88vw);text-align:center}
-.boot-emblem{width:142px;height:142px;margin:0 auto 28px;position:relative;display:grid;place-items:center}
-.boot-ring{position:absolute;inset:0;border:1px solid rgba(57,242,223,.6);border-radius:50%;box-shadow:0 0 28px rgba(57,242,223,.13),inset 0 0 24px rgba(57,242,223,.1)}
-.boot-ring.r1{border-right-color:transparent;border-bottom-color:transparent;animation:spin 2.2s linear infinite}
-.boot-ring.r2{inset:12px;border-color:rgba(75,157,255,.65);border-left-color:transparent;border-top-color:transparent;animation:spinBack 3s linear infinite}
-.boot-ring.r3{inset:27px;border-style:dashed;border-color:rgba(57,242,223,.35);animation:spin 9s linear infinite}
-.boot-core{font-size:43px;font-weight:900;letter-spacing:-5px;color:#dffffc;text-shadow:0 0 12px var(--cyan),0 0 35px var(--blue);animation:pulse 1.5s ease-in-out infinite}
-.boot-kicker{font-size:10px;letter-spacing:5px;color:#72a9bd;margin-bottom:12px}
-.boot-title{font-size:clamp(26px,7vw,42px);font-weight:900;letter-spacing:4px;color:#eaffff;text-shadow:0 0 18px rgba(57,242,223,.55)}
-.boot-title span{color:var(--cyan)}
-.boot-line{height:4px;width:100%;margin:30px auto 12px;background:rgba(95,155,180,.18);border:1px solid rgba(57,242,223,.25);border-radius:20px;overflow:hidden;box-shadow:0 0 18px rgba(57,242,223,.1)}
-.boot-fill{height:100%;width:0;background:linear-gradient(90deg,#168cff,var(--cyan),#d5fffb);box-shadow:0 0 18px var(--cyan);border-radius:20px;transition:width .12s linear}
-.boot-meta{display:flex;justify-content:space-between;color:#7ea5b9;font:11px ui-monospace,monospace;letter-spacing:1px}
-.boot-message{height:20px;margin-top:18px;color:var(--cyan);font:11px ui-monospace,monospace;letter-spacing:2px}
-.boot-actions{display:flex;justify-content:center;gap:10px;margin-top:25px;flex-wrap:wrap}
-.boot-actions button{min-height:38px;font-size:10px;letter-spacing:1px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--cyan),#64b8ff);color:#04121d;font-weight:800;padding:0 18px;cursor:pointer}
-.boot-skip{background:transparent!important;color:#9dbbca!important;border:1px solid rgba(130,180,200,.25)!important}
-.boot-hint{margin-top:15px;color:#54788d;font-size:10px;letter-spacing:1px}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinBack{to{transform:rotate(-360deg)}}
-@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.4)}}
-@keyframes scan{to{transform:translateY(30px)}}
-@media(prefers-reduced-motion:reduce){.boot-ring,.boot-screen::before,.boot-core{animation:none}.boot-screen{transition:none}}
+.day{
+  text-align:center;padding:12px 5px;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel2);font-size:12px;
+}
+.day strong{display:block;color:var(--cyan);font-size:17px;margin:7px 0}
+.day span{color:var(--muted)}
+.weather-error{color:#ffbf75;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 12px}
+.boot{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  background:#030914;transition:opacity .7s ease,visibility .7s ease;
+}
+.boot.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-card{width:min(440px,88%);text-align:center}
+.boot-logo{
+  font-size:clamp(30px,8vw,48px);font-weight:900;letter-spacing:5px;
+  color:#39f2df;text-shadow:0 0 22px #39f2df;
+}
+.boot-sub{color:#91aabd;letter-spacing:3px;font-size:11px;margin:12px 0 28px}
+.ring{
+  width:100px;height:100px;border:3px solid rgba(57,242,223,.15);
+  border-top-color:#39f2df;border-right-color:#4b9dff;border-radius:50%;
+  margin:0 auto 25px;animation:spin 1.2s linear infinite;
+  box-shadow:0 0 24px rgba(57,242,223,.12);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-wrap{height:7px;border-radius:20px;background:#14243a;overflow:hidden}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#39f2df,#4b9dff);transition:width .2s}
+.boot-status{color:#91aabd;font-size:12px;margin:13px 0 18px;min-height:16px}
+.boot-actions{display:flex;justify-content:center;gap:10px}
+.boot-btn{
+  background:#0e2034;border:1px solid rgba(57,242,223,.35);
+  color:#b9fff7;border-radius:9px;padding:9px 15px;cursor:pointer;
+}
+.theme-choice{
+  position:fixed;inset:0;z-index:1200;display:none;place-items:center;
+  background:rgba(2,5,15,.94);padding:20px;backdrop-filter:blur(8px);
+}
+.theme-box{
+  width:min(430px,100%);padding:28px 22px;
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:20px;text-align:center;box-shadow:var(--glow);
+}
+.theme-kicker{font-size:11px;letter-spacing:3px;color:var(--cyan)}
+.theme-box h2{font-size:25px;letter-spacing:3px;margin:10px 0}
+.theme-box p{color:var(--muted);line-height:1.5;margin:0}
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:23px}
+.theme-option{
+  min-height:105px;padding:18px 8px;border-radius:14px;
+  font-weight:bold;cursor:pointer;transition:transform .2s,filter .2s;
+}
+.theme-option:hover{transform:translateY(-3px);filter:brightness(1.15)}
+.theme-option.purple{background:#35134f;color:#f0d4ff;border:1px solid #c084fc}
+.theme-option.blue{background:#073b43;color:#bafff7;border:1px solid #39f2df}
+.theme-option span{display:block;font-size:11px;font-weight:normal;margin-top:8px;opacity:.85}
+@media(max-width:650px){
+  .grid{grid-template-columns:1fr}
+  .clock-panel{grid-column:auto}
+  header{align-items:flex-start;flex-wrap:wrap}
+  .header-actions{margin-left:auto}
+  .forecast{gap:5px}
+  .day{padding:10px 2px;font-size:10px}
+  .day strong{font-size:15px}
+}
 </style>
 </head>
 <body>
-<div class="boot-screen" id="bootScreen" role="status" aria-label="Cyber OS başlatılıyor">
-<div class="boot-content">
-<div class="boot-kicker">SECURE DIGITAL ENVIRONMENT</div>
-<div class="boot-emblem" aria-hidden="true">
-<div class="boot-ring r1"></div><div class="boot-ring r2"></div><div class="boot-ring r3"></div>
-<div class="boot-core">C<span style="color:var(--cyan)">/</span>OS</div>
-</div>
-<div class="boot-title">CYBER <span>OS</span></div>
-<div class="boot-line"><div class="boot-fill" id="bootFill"></div></div>
-<div class="boot-meta"><span id="bootStatus">CORE SYSTEM CHECK</span><span id="bootPercent">00%</span></div>
-<div class="boot-message" id="bootMessage">SİSTEM BİLEŞENLERİ TARAMA BAŞLADI</div>
-<div class="boot-actions">
-<button type="button" id="bootSound">♫ SESİ AÇ</button>
-<button type="button" class="boot-skip" id="bootSkip">ATLA ↗</button>
-</div>
-<div class="boot-hint">INITIALIZING NEXT-GEN INTERFACE</div>
-</div>
+<div class="boot" id="bootScreen">
+  <div class="boot-card">
+    <div class="ring"></div>
+    <div class="boot-logo">CYBER OS</div>
+    <div class="boot-sub">SYSTEM INITIALIZATION</div>
+    <div class="progress-wrap"><div class="progress" id="bootProgress"></div></div>
+    <div class="boot-status" id="bootStatus">Sistem başlatılıyor...</div>
+    <div class="boot-actions">
+      <button class="boot-btn" id="soundButton">🔊 Ses açık</button>
+      <button class="boot-btn" id="skipButton">Atla →</button>
+    </div>
+  </div>
 </div>
 
-<header class="topbar">
-<div class="brand"><div class="logo">⌘</div><div>CYBER <span>OS</span></div></div>
-<div class="status">● SYSTEM ONLINE</div>
+<div class="theme-choice" id="themeChoice" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+  <div class="theme-box">
+    <div class="theme-kicker">CYBER OS • PERSONALIZATION</div>
+    <h2 id="themeTitle">TEMA SEÇİMİ</h2>
+    <p>İlk olarak hangi görünümü kullanmak istersin?</p>
+    <div class="theme-options">
+      <button class="theme-option purple" onclick="chooseTheme('purple')">💜 MOR<span>NEON PURPLE</span></button>
+      <button class="theme-option blue" onclick="chooseTheme('blue')">💠 MAVİ-YEŞİL<span>CYBER CLASSIC</span></button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="brand">CYBER OS</div>
+    <div class="status">● SYSTEM ONLINE</div>
+  </div>
+  <div class="header-actions">
+    <button class="small-btn" id="changeThemeButton">🎨 Tema</button>
+    <button class="small-btn" id="fullscreenButton">⛶ Tam ekran</button>
+  </div>
 </header>
 
 <main>
-<div class="eyebrow">PERSONAL SMART DASHBOARD</div>
-<h1>Kontrol merkezi.</h1>
-<p class="subtitle">Teknoloji, zaman ve hava durumu — tek ekranda.</p>
+  <p class="intro">KİŞİSEL KONTROL PANELİ / KARACABEY</p>
+  <div class="grid">
+    <section class="panel clock-panel">
+      <h2>CANLI SAAT</h2>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">Tarih yükleniyor...</div>
+    </section>
 
-<div class="grid">
-<section class="panel">
-<div class="panel-head"><div class="panel-title">◷ Dijital saat</div><div class="pill">LOCAL TIME</div></div>
-<div class="clock" id="clock">--:--:--</div>
-<div class="date" id="date">Tarih yükleniyor…</div>
-<div class="clock-bottom"><span>Europe / Istanbul</span><span id="dayProgress">CYBER OS CLOCK</span></div>
-</section>
+    <section class="panel">
+      <h2>KARACABEY HAVA DURUMU</h2>
+      <div id="weatherContent">
+        <div class="weather-now">Yükleniyor...</div>
+        <div class="weather-detail">Hava durumu bilgisi alınıyor.</div>
+      </div>
+      <button class="refresh-btn" id="refreshWeather" style="margin-top:16px">↻ Yenile</button>
+    </section>
 
-<section class="panel">
-<div class="panel-head"><div class="panel-title">⌁ Hava durumu</div><div class="pill" id="weatherStatus">BAĞLANIYOR</div></div>
-<div class="weather-main">
-<div><div class="temp" id="temperature">--°</div><div class="condition" id="condition">Veriler alınıyor…</div></div>
-<div class="weather-icon" id="weatherIcon">🌐</div>
-</div>
-<div class="subtitle" style="font-size:13px;margin-top:5px">📍 Karacabey, Bursa</div>
-<div class="metrics">
-<div class="metric"><small>HİSSEDİLEN</small><strong id="feels">--°C</strong></div>
-<div class="metric"><small>NEM</small><strong id="humidity">--%</strong></div>
-<div class="metric"><small>RÜZGÂR</small><strong id="wind">-- km/sa</strong></div>
-</div>
-<div class="forecast" id="forecast"><div class="day"><small>BUGÜN</small><b>—</b><span>Yükleniyor</span></div></div>
-</section>
-</div>
-
-<div class="tools">
-<button class="ghost" id="refreshWeather" type="button">↻ Havayı yenile</button>
-<button class="ghost" id="fullscreen" type="button">⛶ Tam ekran</button>
-</div>
+    <section class="panel">
+      <h2>SİSTEM BİLGİSİ</h2>
+      <div class="weather-detail">
+        <div>İşletim sistemi: <strong>CYBER OS WEB</strong></div>
+        <div>Durum: <strong style="color:var(--cyan)">ÇEVRİM İÇİ</strong></div>
+        <div>Bölge: <strong>Karacabey, Bursa</strong></div>
+        <div>Hava verisi: <strong>Open-Meteo</strong></div>
+        <div style="margin-top:12px">Tema seçimini değiştirmek için üstteki 🎨 Tema düğmesini kullanabilirsin.</div>
+      </div>
+    </section>
+  </div>
 </main>
 
-<footer>
-Hava durumu verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Kişisel proje: CYBER OS
-</footer>
+<footer>CYBER OS • Kişisel web kontrol paneli</footer>
 
 <script>
 const $ = id => document.getElementById(id);
 
-(function bootSequence(){
-const screen=$('bootScreen'),fill=$('bootFill'),percent=$('bootPercent'),status=$('bootStatus'),message=$('bootMessage');
-if(!screen)return;
-const stages=[[12,'POWER CORE','GÜÇ MODÜLÜ DEVREDE'],[28,'MEMORY SCAN','BELLEK KONTROL EDİLİYOR'],[47,'NETWORK LINK','AĞ BAĞLANTISI HAZIRLANIYOR'],[69,'INTERFACE LOAD','ARAYÜZ YÜKLENİYOR'],[88,'SECURITY CHECK','GÜVENLİK KONTROLÜ TAMAM'],[100,'SYSTEM ONLINE','CYBER OS KULLANIMA HAZIR']];
-let start=performance.now(),soundOn=false,audioCtx=null,finished=false;
-function chime(){
-if(!soundOn)return;
-try{
-audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-if(audioCtx.state==='suspended')audioCtx.resume();
-[440,660,880].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,audioCtx.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.07,audioCtx.currentTime+i*.11+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+i*.11+.19);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.11);o.stop(audioCtx.currentTime+i*.11+.21);});
-}catch(e){}
+/* TEMA SİSTEMİ */
+function applyTheme(theme){
+  document.body.dataset.theme = theme === 'purple' ? 'purple' : 'blue';
 }
-function finish(){if(finished)return;finished=true;fill.style.width='100%';percent.textContent='100%';status.textContent='SYSTEM ONLINE';message.textContent='HOŞ GELDİN • CYBER OS AKTİF';chime();setTimeout(()=>screen.classList.add('done'),650);setTimeout(()=>screen.remove(),1500);}
-function tick(now){if(finished)return;const p=Math.min(100,Math.floor((now-start)/39));fill.style.width=p+'%';percent.textContent=String(p).padStart(2,'0')+'%';const stage=[...stages].reverse().find(x=>p>=x[0]);if(stage){status.textContent=stage[1];message.textContent=stage[2];}if(p>=100){finish();return;}requestAnimationFrame(tick);}
-$('bootSkip').addEventListener('click',finish);
-$('bootSound').addEventListener('click',()=>{soundOn=!soundOn;$('bootSound').textContent=soundOn?'♫ SES AÇIK':'♫ SESİ AÇ';if(soundOn)chime();});
-screen.addEventListener('click',e=>{if(e.target===screen)finish();});
-requestAnimationFrame(tick);
+function chooseTheme(theme){
+  applyTheme(theme);
+  try{ localStorage.setItem('cyberTheme', theme); }catch(e){}
+  $('themeChoice').style.display = 'none';
+}
+function openThemeChooser(){
+  $('themeChoice').style.display = 'grid';
+}
+(function loadSavedTheme(){
+  let saved = null;
+  try{ saved = localStorage.getItem('cyberTheme'); }catch(e){}
+  if(saved === 'purple' || saved === 'blue') applyTheme(saved);
 })();
 
+$('changeThemeButton').addEventListener('click', openThemeChooser);
+
+/* AÇILIŞ EKRANI */
+(function bootSequence(){
+  const screen = $('bootScreen');
+  const progress = $('bootProgress');
+  const status = $('bootStatus');
+  const soundButton = $('soundButton');
+  let value = 0;
+  let finished = false;
+  let soundOn = true;
+  let audioContext = null;
+
+  const stages = [
+    'Sistem başlatılıyor...',
+    'Arayüz hazırlanıyor...',
+    'Modüller kontrol ediliyor...',
+    'Bağlantılar kuruluyor...',
+    'CYBER OS hazır!'
+  ];
+
+  function beep(){
+    if(!soundOn) return;
+    try{
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if(!AudioCtx) return;
+      audioContext = audioContext || new AudioCtx();
+      if(audioContext.state === 'suspended') audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = 520 + Math.random()*380;
+      gain.gain.setValueAtTime(0.045, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.12);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.13);
+    }catch(e){}
+  }
+
+  function finish(){
+    if(finished) return;
+    finished = true;
+    progress.style.width = '100%';
+    status.textContent = 'CYBER OS hazır!';
+    screen.classList.add('done');
+    setTimeout(()=>{
+      screen.style.display = 'none';
+      let saved = null;
+      try{ saved = localStorage.getItem('cyberTheme'); }catch(e){}
+      if(saved === 'purple' || saved === 'blue'){
+        applyTheme(saved);
+      }else{
+        openThemeChooser();
+      }
+    }, 750);
+  }
+
+  function tick(){
+    if(finished) return;
+    value = Math.min(100, value + 2 + Math.random()*5);
+    progress.style.width = value + '%';
+    const stageIndex = Math.min(stages.length-1, Math.floor(value/21));
+    status.textContent = stages[stageIndex];
+    if(Math.floor(value/12) !== Math.floor((value-4)/12)) beep();
+    if(value >= 100){ finish(); return; }
+    setTimeout(tick, 95);
+  }
+
+  soundButton.addEventListener('click', ()=>{
+    soundOn = !soundOn;
+    soundButton.textContent = soundOn ? '🔊 Ses açık' : '🔇 Ses kapalı';
+    if(soundOn) beep();
+  });
+  $('skipButton').addEventListener('click', finish);
+  screen.addEventListener('click', (event)=>{
+    if(event.target === screen) finish();
+  });
+  setTimeout(tick, 350);
+})();
+
+/* CANLI SAAT */
 function updateClock(){
-const now=new Date();
-$('clock').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
-$('date').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  const now = new Date();
+  $('clock').textContent = new Intl.DateTimeFormat('tr-TR',{
+    timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+  }).format(now);
+  $('date').textContent = new Intl.DateTimeFormat('tr-TR',{
+    timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'
+  }).format(now);
 }
-updateClock();setInterval(updateClock,1000);
+updateClock();
+setInterval(updateClock, 1000);
 
-const weatherText={0:['Açık','☀️'],1:['Az bulutlu','🌤️'],2:['Parçalı bulutlu','⛅'],3:['Kapalı','☁️'],45:['Sisli','🌫️'],48:['Kırağılı sis','🌫️'],51:['Hafif çisenti','🌦️'],53:['Çisenti','🌦️'],55:['Yoğun çisenti','🌧️'],56:['Dondurucu çisenti','🌧️'],57:['Yoğun dondurucu çisenti','🌧️'],61:['Hafif yağmur','🌦️'],63:['Yağmur','🌧️'],65:['Kuvvetli yağmur','🌧️'],66:['Dondurucu yağmur','🌧️'],67:['Yoğun dondurucu yağmur','🌧️'],71:['Hafif kar','🌨️'],73:['Kar','❄️'],75:['Yoğun kar','❄️'],77:['Kar taneleri','❄️'],80:['Hafif sağanak','🌦️'],81:['Sağanak','🌧️'],82:['Kuvvetli sağanak','⛈️'],85:['Kar sağanağı','🌨️'],86:['Yoğun kar sağanağı','❄️'],95:['Gök gürültülü fırtına','⛈️'],96:['Dolu ihtimalli fırtına','⛈️'],99:['Kuvvetli fırtına','⛈️']};
-function label(code){return weatherText[code]||['Değişken','🌐'];}
+/* HAVA DURUMU - KARACABEY */
+const weatherCodes = {
+  0:'Açık',1:'Çoğunlukla açık',2:'Parçalı bulutlu',3:'Kapalı',
+  45:'Sisli',48:'Kırağılı sis',51:'Hafif çisenti',53:'Çisenti',
+  55:'Yoğun çisenti',61:'Hafif yağmur',63:'Yağmur',65:'Kuvvetli yağmur',
+  71:'Hafif kar',73:'Kar',75:'Yoğun kar',80:'Sağanak',81:'Sağanak yağmur',
+  82:'Kuvvetli sağanak',95:'Gök gürültülü fırtına',96:'Dolu ihtimalli fırtına',
+  99:'Kuvvetli fırtına'
+};
+const weatherIcons = {
+  0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',
+  55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'❄️',75:'❄️',
+  80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️',96:'⛈️',99:'⛈️'
+};
+function weatherIcon(code){ return weatherIcons[code] || '🌡️'; }
+function dayName(dateString){
+  return new Intl.DateTimeFormat('tr-TR',{weekday:'short'}).format(new Date(dateString+'T12:00:00'));
+}
 async function loadWeather(){
-$('weatherStatus').textContent='GÜNCELLENİYOR';$('weatherStatus').classList.remove('error');
-try{
-const url='https://api.open-meteo.com/v1/forecast?latitude=40.2167&longitude=28.3611&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FIstanbul&forecast_days=5&wind_speed_unit=kmh';
-const response=await fetch(url);if(!response.ok)throw new Error('Hava durumu servisine ulaşılamadı.');
-const data=await response.json(),c=data.current,d=data.daily;
-const [desc,icon]=label(c.weather_code);
-$('temperature').textContent=Math.round(c.temperature_2m)+'°';$('condition').textContent=desc;$('weatherIcon').textContent=icon;$('feels').textContent=Math.round(c.apparent_temperature)+'°C';$('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/sa';$('weatherStatus').textContent='CANLI VERİ';$('forecast').innerHTML='';
-const days=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
-d.time.forEach((date,i)=>{const [txt,ico]=label(d.weather_code[i]);const day=i===0?'BUGÜN':days[new Date(date+'T12:00:00').getDay()];const el=document.createElement('div');el.className='day';el.innerHTML=`<small>${day}</small><b>${ico}</b><span>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span>`;el.title=txt;$('forecast').appendChild(el);});
-}catch(err){$('weatherStatus').textContent='BAĞLANTI YOK';$('weatherStatus').classList.add('error');$('condition').textContent='Hava durumu alınamadı. İnternet bağlantını kontrol edip yenile.';$('weatherIcon').textContent='⚠️';}
+  const content = $('weatherContent');
+  content.innerHTML = '<div class="weather-now">Yükleniyor...</div><div class="weather-detail">Karacabey için güncel veriler alınıyor.</div>';
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=40.2167&longitude=28.3611&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FIstanbul&forecast_days=5';
+  try{
+    const response = await fetch(url);
+    if(!response.ok) throw new Error('Hava durumu servisine ulaşılamadı.');
+    const data = await response.json();
+    const current = data.current;
+    const daily = data.daily;
+    const description = weatherCodes[current.weather_code] || 'Bilinmeyen hava';
+    let forecast = '';
+    for(let i=0;i<daily.time.length;i++){
+      const code = daily.weather_code[i];
+      forecast += `<div class="day"><span>${i===0?'Bugün':dayName(daily.time[i])}</span><strong>${weatherIcon(code)}</strong><b>${Math.round(daily.temperature_2m_max[i])}°</b><br><span>${Math.round(daily.temperature_2m_min[i])}°</span></div>`;
+    }
+    content.innerHTML = `
+      <div class="weather-now">${weatherIcon(current.weather_code)} ${Math.round(current.temperature_2m)}°C</div>
+      <div class="weather-detail">
+        ${description}<br>
+        Hissedilen: ${Math.round(current.apparent_temperature)}°C<br>
+        Nem: %${current.relative_humidity_2m}<br>
+        Rüzgâr: ${Math.round(current.wind_speed_10m)} km/sa
+      </div>
+      <div class="forecast">${forecast}</div>
+    `;
+  }catch(error){
+    content.innerHTML = '<div class="weather-error">Hava durumu şu anda yüklenemedi. İnternet bağlantını kontrol edip tekrar deneyebilirsin.</div>';
+  }
 }
-loadWeather();$('refreshWeather').addEventListener('click',loadWeather);setInterval(loadWeather,15*60*1000);
+$('refreshWeather').addEventListener('click', loadWeather);
+loadWeather();
+setInterval(loadWeather, 15*60*1000);
 
-$('fullscreen').addEventListener('click',async()=>{
-try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}
-catch(e){}
+/* TAM EKRAN */
+$('fullscreenButton').addEventListener('click', async ()=>{
+  try{
+    if(!document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+    }else{
+      await document.exitFullscreen();
+    }
+  }catch(e){
+    alert('Bu tarayıcı tam ekran özelliğini desteklemiyor olabilir.');
+  }
 });
 </script>
 </body>
