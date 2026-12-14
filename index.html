@@ -20,6 +20,13 @@ body{
              radial-gradient(ellipse at 90% 18%,rgba(40,110,255,.15),transparent 38%),var(--bg);
   transition:background .4s,color .4s;
 }
+body[data-theme="blue"]{
+  --bg:#07111f;--panel:rgba(13,29,49,.88);--panel2:#10243a;
+  --line:rgba(55,225,220,.24);--cyan:#39f2df;--blue:#4b9dff;
+  --text:#e8f7ff;--muted:#91aabd;--glow:0 0 24px rgba(57,242,223,.14);
+  background:radial-gradient(ellipse at 12% 0%,rgba(0,190,190,.18),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(40,110,255,.15),transparent 38%),var(--bg);
+}
 body[data-theme="purple"]{
   --bg:#100820;--panel:rgba(31,17,52,.9);--panel2:#24163d;
   --line:rgba(192,132,252,.28);--cyan:#d19aff;--blue:#9560ff;
@@ -27,12 +34,25 @@ body[data-theme="purple"]{
   background:radial-gradient(ellipse at 12% 0%,rgba(150,55,210,.24),transparent 42%),
              radial-gradient(ellipse at 90% 18%,rgba(110,55,220,.18),transparent 38%),var(--bg);
 }
-body[data-theme="christmas"]{
+body[data-theme="christmas-blue"]{
   --bg:#061323;--panel:rgba(8,35,54,.9);--panel2:#0b2b40;
   --line:rgba(70,220,235,.3);--cyan:#55f5e6;--blue:#55aaff;
   --text:#eaffff;--muted:#9ec5d0;--glow:0 0 25px rgba(60,230,230,.2);
   background:radial-gradient(ellipse at 12% 0%,rgba(0,170,190,.22),transparent 42%),
              radial-gradient(ellipse at 90% 18%,rgba(20,95,180,.22),transparent 38%),var(--bg);
+}
+body[data-theme="christmas-purple"]{
+  --bg:#13091f;--panel:rgba(35,17,53,.92);--panel2:#2a1640;
+  --line:rgba(210,145,255,.32);--cyan:#e1a6ff;--blue:#9d75ff;
+  --text:#fff0ff;--muted:#c5add8;--glow:0 0 25px rgba(205,125,255,.2);
+  background:radial-gradient(ellipse at 12% 0%,rgba(135,50,170,.28),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(100,50,180,.2),transparent 38%),var(--bg);
+}
+body[data-theme^="christmas"]::after{
+  content:"✦     ❄       ✧       ❄      ✦";
+  position:fixed;top:10px;left:0;width:100%;text-align:center;
+  color:var(--cyan);opacity:.22;pointer-events:none;letter-spacing:22px;
+  font-size:17px;z-index:1;
 }
 button{font:inherit}
 .topbar{
@@ -87,7 +107,7 @@ main{max-width:1100px;margin:16px auto;padding:0 18px 28px}
   transition:opacity .7s,visibility .7s;overflow:hidden;padding:20px
 }
 body[data-theme="purple"] #bootScreen{background:radial-gradient(circle at center,rgba(48,20,75,.98),#080411 70%)}
-body[data-theme="christmas"] #bootScreen{background:radial-gradient(circle at center,rgba(7,52,69,.98),#020914 70%)}
+body[data-theme^="christmas"] #bootScreen{background:radial-gradient(circle at center,rgba(7,52,69,.98),#020914 70%)}
 #bootScreen.done{opacity:0;visibility:hidden;pointer-events:none}
 .boot-card{width:min(480px,100%);text-align:center;position:relative;z-index:2}
 .boot-logo{
@@ -110,10 +130,13 @@ body[data-theme="christmas"] #bootScreen{background:radial-gradient(circle at ce
   color:var(--cyan);background:rgba(10,25,40,.8);cursor:pointer
 }
 .boot-controls button:hover{background:rgba(40,100,130,.25)}
-.boot-orb{position:absolute;width:380px;height:380px;border:1px solid color-mix(in srgb,var(--cyan),transparent 86%);border-radius:50%;animation:spin 18s linear infinite}
-.boot-orb:before,.boot-orb:after{content:"";position:absolute;inset:25px;border:1px dashed color-mix(in srgb,var(--blue),transparent 78%);border-radius:50%}
-.boot-orb:after{inset:55px}
+.boot-rings{position:absolute;width:390px;height:390px;pointer-events:none}
+.boot-rings .ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.ring-one{border-top-color:var(--cyan)!important;border-bottom-color:var(--cyan)!important;animation:spin 5s linear infinite}
+.ring-two{inset:24px!important;border-left:2px solid var(--blue)!important;border-right:2px solid var(--blue)!important;animation:spinBack 7s linear infinite}
+.ring-three{inset:49px!important;border-top:1px dashed var(--cyan)!important;border-right:1px dashed var(--cyan)!important;animation:spin 10s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinBack{to{transform:rotate(-360deg)}}
 /* Tema seçimi */
 #themeChooser{
   position:fixed;inset:0;z-index:2500;display:none;place-items:center;
@@ -143,7 +166,11 @@ body[data-theme="christmas"] #bootScreen{background:radial-gradient(circle at ce
 <body>
 <!-- İlk açılış animasyonu -->
 <div id="bootScreen">
-  <div class="boot-orb"></div>
+  <div class="boot-rings" aria-hidden="true">
+    <span class="ring ring-one"></span>
+    <span class="ring ring-two"></span>
+    <span class="ring ring-three"></span>
+  </div>
   <div class="boot-card">
     <div class="boot-logo">C OS</div>
     <h1 class="boot-title">CYBER OS</h1>
@@ -163,18 +190,26 @@ body[data-theme="christmas"] #bootScreen{background:radial-gradient(circle at ce
   <div class="theme-box">
     <div class="theme-kicker">CYBER OS PERSONALIZATION</div>
     <h2 id="themeTitle">TEMA SEÇİMİ</h2>
-    <p>İlk olarak hangi görünümü kullanmak istersin?</p>
+    <p>İki normal tema ve iki yılbaşı teması arasından seçimini yap.</p>
     <div class="theme-options">
-      <button class="theme-option christmas" onclick="chooseTheme('christmas')">
-        🎄 YILBAŞI ÖZEL MAVİ
-        <small>CYBER CLASSIC · TURKUAZ NEON</small>
+      <button class="theme-option christmas" onclick="chooseTheme('blue')">
+        💠 NORMAL MAVİ
+        <small>CYBER CLASSIC · TURKUAZ</small>
       </button>
       <button class="theme-option purple" onclick="chooseTheme('purple')">
-        💜 NEON MOR
+        💜 NORMAL MOR
         <small>PURPLE CYBER · MOR NEON</small>
       </button>
+      <button class="theme-option christmas" onclick="chooseTheme('christmas-blue')">
+        🎄 YILBAŞI MAVİ
+        <small>KAR EFEKTLİ · CYBER CLASSIC</small>
+      </button>
+      <button class="theme-option purple" onclick="chooseTheme('christmas-purple')">
+        🎄 YILBAŞI MOR
+        <small>KAR EFEKTLİ · PURPLE CYBER</small>
+      </button>
     </div>
-    <p class="theme-note">Seçimin bu cihazdaki tarayıcıda hatırlanır.</p>
+    <p class="theme-note">Seçimin bu cihazdaki tarayıcıda hatırlanır. İstediğinde üstteki Tema düğmesinden değiştirebilirsin.</p>
   </div>
 </div>
 
@@ -229,7 +264,7 @@ const $ = id => document.getElementById(id);
 
 /* Tema ayarları */
 function applyTheme(theme){
-  if(!['purple','christmas'].includes(theme)) return;
+  if(!['blue','purple','christmas-blue','christmas-purple'].includes(theme)) return;
   document.body.dataset.theme = theme;
 }
 function chooseTheme(theme){
@@ -240,7 +275,7 @@ function chooseTheme(theme){
 function showThemeChooser(){
   let saved=null;
   try{saved=localStorage.getItem('cyberOSTheme');}catch(e){}
-  if(saved==='purple'||saved==='christmas'){
+  if(['blue','purple','christmas-blue','christmas-purple'].includes(saved)){
     applyTheme(saved);
     $('themeChooser').classList.remove('show');
   }else{
