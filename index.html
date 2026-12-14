@@ -2,232 +2,417 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
-<title>Cyber OS</title>
+<title>Cyber OS — Smart Dashboard</title>
 <style>
-:root{--bg:#07111f;--panel:#0d1d31;--panel2:#10243a;--cyan:#39f2df;--blue:#4b9dff;--line:#24515e;--text:#e8f7ff;--muted:#91aabd}
+:root{
+  --bg:#07111f;--panel:rgba(13,29,49,.88);--panel2:#10243a;
+  --line:rgba(55,225,220,.24);--cyan:#39f2df;--blue:#4b9dff;
+  --text:#e8f7ff;--muted:#91aabd;--glow:0 0 24px rgba(57,242,223,.14);
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#0b3445 0,transparent 42%),radial-gradient(ellipse at 90% 15%,#102b50 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
-body[data-theme="purple"]{--bg:#100820;--panel:#211334;--panel2:#2b1942;--cyan:#d49aff;--blue:#9865ff;--line:#67427d;--text:#f6edff;--muted:#bba8d2;background:radial-gradient(ellipse at 15% 0%,#48205f 0,transparent 42%),radial-gradient(ellipse at 90% 15%,#30205a 0,transparent 38%),var(--bg)}
-body[data-theme="holiday-blue"]{--bg:#061323;--panel:#09283c;--panel2:#0c3549;--cyan:#65f5e8;--blue:#59aaff;--line:#276879;--text:#eaffff;--muted:#9ec5d0;background:radial-gradient(ellipse at 15% 0%,#075064 0,transparent 42%),radial-gradient(ellipse at 90% 15%,#123b70 0,transparent 38%),var(--bg)}
-body[data-theme="holiday-purple"]{--bg:#13091f;--panel:#281438;--panel2:#351b49;--cyan:#e1a6ff;--blue:#a078ff;--line:#75458b;--text:#fff0ff;--muted:#c5add8;background:radial-gradient(ellipse at 15% 0%,#57246c 0,transparent 42%),radial-gradient(ellipse at 90% 15%,#38205f 0,transparent 38%),var(--bg)}
-button{font:inherit;cursor:pointer}
-header{max-width:1100px;margin:auto;padding:22px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+html{min-height:100%;background:var(--bg)}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(ellipse at 12% 0%,rgba(0,190,190,.18),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(40,110,255,.15),transparent 38%),var(--bg);
+  transition:background .4s,color .4s;
+}
+body[data-theme="blue"]{
+  --bg:#07111f;--panel:rgba(13,29,49,.88);--panel2:#10243a;
+  --line:rgba(55,225,220,.24);--cyan:#39f2df;--blue:#4b9dff;
+  --text:#e8f7ff;--muted:#91aabd;--glow:0 0 24px rgba(57,242,223,.14);
+  background:radial-gradient(ellipse at 12% 0%,rgba(0,190,190,.18),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(40,110,255,.15),transparent 38%),var(--bg);
+}
+body[data-theme="purple"]{
+  --bg:#100820;--panel:rgba(31,17,52,.9);--panel2:#24163d;
+  --line:rgba(192,132,252,.28);--cyan:#d19aff;--blue:#9560ff;
+  --text:#f5edff;--muted:#bba8d2;--glow:0 0 25px rgba(190,100,255,.18);
+  background:radial-gradient(ellipse at 12% 0%,rgba(150,55,210,.24),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(110,55,220,.18),transparent 38%),var(--bg);
+}
+body[data-theme="christmas-blue"]{
+  --bg:#061323;--panel:rgba(8,35,54,.9);--panel2:#0b2b40;
+  --line:rgba(70,220,235,.3);--cyan:#55f5e6;--blue:#55aaff;
+  --text:#eaffff;--muted:#9ec5d0;--glow:0 0 25px rgba(60,230,230,.2);
+  background:radial-gradient(ellipse at 12% 0%,rgba(0,170,190,.22),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(20,95,180,.22),transparent 38%),var(--bg);
+}
+body[data-theme="christmas-purple"]{
+  --bg:#13091f;--panel:rgba(35,17,53,.92);--panel2:#2a1640;
+  --line:rgba(210,145,255,.32);--cyan:#e1a6ff;--blue:#9d75ff;
+  --text:#fff0ff;--muted:#c5add8;--glow:0 0 25px rgba(205,125,255,.2);
+  background:radial-gradient(ellipse at 12% 0%,rgba(135,50,170,.28),transparent 42%),
+             radial-gradient(ellipse at 90% 18%,rgba(100,50,180,.2),transparent 38%),var(--bg);
+}
+body[data-theme^="christmas"]::after{
+  content:"✦     ❄       ✧       ❄      ✦";
+  position:fixed;top:10px;left:0;width:100%;text-align:center;
+  color:var(--cyan);opacity:.22;pointer-events:none;letter-spacing:22px;
+  font-size:17px;z-index:1;
+}
+button{font:inherit}
+.topbar{
+  max-width:1100px;margin:auto;padding:22px 18px 10px;display:flex;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
 .brand{display:flex;align-items:center;gap:12px}
-.brand-logo{width:48px;height:48px;border:1px solid var(--cyan);border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-weight:900;box-shadow:0 0 18px #39f2df33}
-.brand h1{font-size:18px;letter-spacing:2px;margin:0}.brand small{color:var(--muted);font-size:10px;letter-spacing:1.5px}
-.status{font-size:12px;color:var(--cyan);letter-spacing:1px}
-.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--cyan);padding:10px 13px}
-main{max-width:1100px;margin:14px auto;padding:0 18px 28px}
-.dashboard{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 0 24px #0003}
-.panel h2{font-size:12px;color:var(--muted);letter-spacing:2px;margin:0 0 17px}
-.clock{font-size:clamp(42px,8vw,68px);font-weight:750;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 20px #39f2df44}
-.date{color:var(--muted);font-size:14px;margin-top:8px}
-.rule{height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-top:24px}
-.weather-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.temp{font-size:48px;font-weight:750;color:var(--cyan)}.description{color:var(--muted);font-size:14px;margin-top:5px}.weather-icon{font-size:48px}
-.weather-meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:15px}
-.forecast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
-.day{background:var(--panel2);border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 4px;min-width:0}
-.day-name{font-size:12px;color:var(--muted)}.day-icon{font-size:22px;margin:8px 0}.day-temp{font-size:12px}
-.note{font-size:11px;color:var(--muted);margin-top:12px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
-@media(max-width:720px){.dashboard{grid-template-columns:1fr}.day{padding:10px 2px}.day-name,.day-temp{font-size:10px}}
-/* TEK AÇILIŞ EKRANI: yalnızca bir boot katmanı ve üç dönen halka */
-#boot{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;overflow:hidden;padding:20px;background:radial-gradient(circle at center,#0b2b42 0,#020711 72%);transition:opacity .65s ease,visibility .65s ease}
-body[data-theme="purple"] #boot,body[data-theme="holiday-purple"] #boot{background:radial-gradient(circle at center,#321746 0,#080411 72%)}
-body[data-theme^="holiday"] #boot:after{content:"✦     ❄      ✧      ❄     ✦";position:absolute;top:8%;width:100%;text-align:center;color:var(--cyan);opacity:.4;letter-spacing:14px}
-#boot.hide{opacity:0;visibility:hidden;pointer-events:none}
-.boot-content{position:relative;z-index:2;width:min(440px,100%);text-align:center}
-.rings{position:absolute;left:50%;top:50%;width:340px;height:340px;transform:translate(-50%,-58%);pointer-events:none}
-.ring{position:absolute;border-radius:50%;border:2px solid transparent}
-.ring.a{inset:0;border-top-color:var(--cyan);border-bottom-color:var(--cyan);animation:turnA 4.5s linear infinite}
-.ring.b{inset:22px;border-left-color:var(--blue);border-right-color:var(--blue);animation:turnB 6s linear infinite}
-.ring.c{inset:45px;border-top:1px dashed var(--cyan);border-right:1px dashed var(--cyan);animation:turnA 8s linear infinite}
-@keyframes turnA{to{transform:rotate(360deg)}}@keyframes turnB{to{transform:rotate(-360deg)}}
-.boot-mark{width:100px;height:100px;margin:0 auto 22px;border:2px solid var(--cyan);border-radius:28px;display:grid;place-items:center;color:var(--cyan);font-size:32px;font-weight:900;letter-spacing:2px;text-shadow:0 0 15px var(--cyan);box-shadow:0 0 24px #39f2df55,inset 0 0 18px #39f2df22;animation:markPulse 1.8s ease-in-out infinite}
-@keyframes markPulse{50%{transform:scale(1.05);box-shadow:0 0 38px #39f2df88,inset 0 0 22px #39f2df33}}
-.boot-title{font-size:22px;letter-spacing:4px;margin:0}.boot-sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin:9px 0 25px}
-.progress-track{height:7px;border-radius:20px;background:#172638;overflow:hidden;border:1px solid var(--line)}
-#progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 14px var(--cyan);transition:width .18s}
-.progress-info{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:9px 0}
-#stage{font-size:12px;color:var(--cyan);letter-spacing:2px;min-height:18px}
-.boot-buttons{display:flex;justify-content:center;gap:10px;margin-top:22px}
-.boot-buttons button{border:1px solid var(--line);border-radius:10px;background:#091a2b;color:var(--cyan);padding:11px 16px}
-#themes{position:fixed;inset:0;z-index:4000;display:none;place-items:center;padding:18px;background:#020611ed;backdrop-filter:blur(12px)}
-#themes.open{display:grid}
-.theme-box{width:min(520px,100%);padding:25px;border:1px solid var(--line);border-radius:20px;background:var(--panel);text-align:center;box-shadow:0 0 30px #0008}
-.theme-kicker{font-size:10px;letter-spacing:3px;color:var(--cyan)}
-.theme-box h2{font-size:23px;letter-spacing:2px;margin:10px 0}
-.theme-box p{font-size:13px;color:var(--muted);line-height:1.5}
-.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:20px}
-.theme-card{min-height:105px;border-radius:15px;padding:13px 8px;font-weight:800;border:1px solid;transition:transform .2s}
-.theme-card:hover{transform:translateY(-3px)}
-.theme-card small{display:block;font-weight:500;font-size:10px;margin-top:7px}
-.theme-card.blue{background:linear-gradient(145deg,#0a3447,#0a1b34);border-color:#39dfe0;color:#a8ffff}
-.theme-card.purple{background:linear-gradient(145deg,#35144b,#180d2b);border-color:#c084fc;color:#efceff}
-.theme-card.hblue{background:linear-gradient(145deg,#07566a,#09213d);border-color:#69f5e8;color:#c4fff9}
-.theme-card.hpurple{background:linear-gradient(145deg,#57216b,#25113f);border-color:#e1a6ff;color:#ffe0ff}
-@media(max-width:390px){.theme-grid{grid-template-columns:1fr}.rings{width:300px;height:300px}}
+.brand-mark{
+  width:48px;height:48px;border:1px solid var(--cyan);border-radius:14px;
+  display:grid;place-items:center;color:var(--cyan);font-weight:900;font-size:19px;
+  text-shadow:0 0 12px var(--cyan);box-shadow:var(--glow)
+}
+.brand h1{font-size:19px;letter-spacing:2px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px;letter-spacing:1px}
+.status{color:var(--cyan);font-size:12px;letter-spacing:1px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.small-btn,.refresh{
+  color:var(--cyan);background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:10px 13px;cursor:pointer
+}
+.small-btn:hover,.refresh:hover{filter:brightness(1.25)}
+main{max-width:1100px;margin:16px auto;padding:0 18px 28px}
+.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:20px;box-shadow:var(--glow);backdrop-filter:blur(10px)
+}
+.panel h2{font-size:13px;color:var(--muted);letter-spacing:2px;margin:0 0 17px}
+.clock{font-size:clamp(42px,8vw,68px);font-weight:750;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 20px color-mix(in srgb,var(--cyan),transparent 65%)}
+.date{color:var(--muted);margin-top:7px;font-size:14px}
+.clock-line{height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin:22px 0 8px}
+.weather-now{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.temp{font-size:48px;font-weight:750;color:var(--cyan)}
+.weather-desc{color:var(--muted);margin-top:4px}
+.weather-icon{font-size:48px}
+.weather-meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:14px}
+.forecast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+.day{
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  text-align:center;padding:12px 5px;min-width:0
+}
+.day-name{font-size:12px;color:var(--muted)}
+.day-icon{font-size:22px;margin:8px 0}
+.day-temp{font-size:13px;color:var(--text)}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+.notice{color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.forecast{gap:5px}.day{padding:10px 3px}.day-name,.day-temp{font-size:11px}}
+/* Açılış ekranı */
+#bootScreen{
+  position:fixed;inset:0;z-index:3000;display:grid;place-items:center;
+  background:radial-gradient(circle at center,rgba(8,42,62,.98),#020711 70%);
+  transition:opacity .7s,visibility .7s;overflow:hidden;padding:20px
+}
+body[data-theme="purple"] #bootScreen{background:radial-gradient(circle at center,rgba(48,20,75,.98),#080411 70%)}
+body[data-theme^="christmas"] #bootScreen{background:radial-gradient(circle at center,rgba(7,52,69,.98),#020914 70%)}
+#bootScreen.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-card{width:min(480px,100%);text-align:center;position:relative;z-index:2}
+.boot-logo{
+  width:118px;height:118px;border:2px solid var(--cyan);border-radius:32px;
+  margin:0 auto 22px;display:grid;place-items:center;font-size:38px;font-weight:900;
+  color:var(--cyan);letter-spacing:2px;text-shadow:0 0 18px var(--cyan);
+  box-shadow:0 0 22px color-mix(in srgb,var(--cyan),transparent 65%),inset 0 0 22px color-mix(in srgb,var(--cyan),transparent 88%);
+  animation:logoPulse 2s ease-in-out infinite
+}
+@keyframes logoPulse{50%{transform:scale(1.045);box-shadow:0 0 38px color-mix(in srgb,var(--cyan),transparent 45%),inset 0 0 25px color-mix(in srgb,var(--cyan),transparent 80%)}}
+.boot-title{font-size:23px;letter-spacing:4px;margin:0}
+.boot-sub{color:var(--muted);font-size:11px;letter-spacing:2px;margin:10px 0 26px}
+.progress-wrap{height:7px;background:#172638;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 15px var(--cyan);transition:width .25s}
+#bootPercent{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:10px 0 8px}
+#bootStage{color:var(--cyan);font-size:12px;letter-spacing:2px;min-height:18px}
+.boot-controls{display:flex;justify-content:center;gap:10px;margin-top:24px;flex-wrap:wrap}
+.boot-controls button{
+  border:1px solid var(--line);border-radius:10px;padding:11px 16px;
+  color:var(--cyan);background:rgba(10,25,40,.8);cursor:pointer
+}
+.boot-controls button:hover{background:rgba(40,100,130,.25)}
+.boot-rings{position:absolute;width:390px;height:390px;pointer-events:none}
+.boot-rings .ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.ring-one{border-top-color:var(--cyan)!important;border-bottom-color:var(--cyan)!important;animation:spin 5s linear infinite}
+.ring-two{inset:24px!important;border-left:2px solid var(--blue)!important;border-right:2px solid var(--blue)!important;animation:spinBack 7s linear infinite}
+.ring-three{inset:49px!important;border-top:1px dashed var(--cyan)!important;border-right:1px dashed var(--cyan)!important;animation:spin 10s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinBack{to{transform:rotate(-360deg)}}
+/* Tema seçimi */
+#themeChooser{
+  position:fixed;inset:0;z-index:2500;display:none;place-items:center;
+  background:rgba(1,5,14,.94);backdrop-filter:blur(12px);padding:18px
+}
+#themeChooser.show{display:grid}
+.theme-box{
+  width:min(500px,100%);padding:26px;background:var(--panel);
+  border:1px solid var(--line);border-radius:22px;text-align:center;box-shadow:var(--glow)
+}
+.theme-kicker{font-size:11px;color:var(--cyan);letter-spacing:3px}
+.theme-box h2{font-size:24px;letter-spacing:2px;margin:10px 0}
+.theme-box p{color:var(--muted);font-size:14px;line-height:1.5}
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.theme-option{
+  min-height:120px;border-radius:16px;padding:16px 10px;cursor:pointer;
+  font-weight:800;font-size:15px;transition:transform .2s,filter .2s
+}
+.theme-option:hover{transform:translateY(-3px);filter:brightness(1.15)}
+.theme-option small{display:block;font-weight:500;font-size:11px;margin-top:8px}
+.theme-option.purple{background:linear-gradient(145deg,#301348,#160d2b);color:#e8c7ff;border:1px solid #c084fc}
+.theme-option.christmas{background:linear-gradient(145deg,#075064,#09213d);color:#bafff8;border:1px solid #39e8df}
+.theme-note{font-size:11px!important;margin-top:16px!important}
+@media(max-width:390px){.theme-options{grid-template-columns:1fr}.theme-option{min-height:90px}}
 </style>
 </head>
 <body>
-<!-- SADECE BİR AÇILIŞ EKRANI -->
-<section id="boot" aria-label="Cyber OS açılışı">
-  <div class="rings" aria-hidden="true"><span class="ring a"></span><span class="ring b"></span><span class="ring c"></span></div>
-  <div class="boot-content">
-    <div class="boot-mark">C OS</div>
+<!-- İlk açılış animasyonu -->
+<div id="bootScreen">
+  <div class="boot-rings" aria-hidden="true">
+    <span class="ring ring-one"></span>
+    <span class="ring ring-two"></span>
+    <span class="ring ring-three"></span>
+  </div>
+  <div class="boot-card">
+    <div class="boot-logo">C OS</div>
     <h1 class="boot-title">CYBER OS</h1>
     <p class="boot-sub">SECURE DIGITAL ENVIRONMENT</p>
-    <div class="progress-track"><div id="progress"></div></div>
-    <div class="progress-info"><span>SYSTEM BOOT</span><span id="percent">0%</span></div>
-    <div id="stage">POWER CORE</div>
-    <div class="boot-buttons"><button id="sound">♫ SESİ AÇ</button><button id="skip">ATLA ↗</button></div>
-  </div>
-</section>
-
-<!-- DÖRT TEMA: iki normal, iki yılbaşı -->
-<section id="themes" role="dialog" aria-modal="true" aria-labelledby="themeHeading">
-  <div class="theme-box">
-    <div class="theme-kicker">CYBER OS PERSONALIZATION</div>
-    <h2 id="themeHeading">TEMA SEÇİMİ</h2>
-    <p>Bir tema seç. Seçimin bu tarayıcıda saklanır; üstteki Tema düğmesinden sonra değiştirebilirsin.</p>
-    <div class="theme-grid">
-      <button class="theme-card blue" onclick="setTheme('blue')">💠 NORMAL MAVİ<small>CYBER CLASSIC</small></button>
-      <button class="theme-card purple" onclick="setTheme('purple')">💜 NORMAL MOR<small>NEON PURPLE</small></button>
-      <button class="theme-card hblue" onclick="setTheme('holiday-blue')">🎄 YILBAŞI MAVİ<small>KARLI CYBER CLASSIC</small></button>
-      <button class="theme-card hpurple" onclick="setTheme('holiday-purple')">🎄 YILBAŞI MOR<small>KARLI NEON PURPLE</small></button>
+    <div class="progress-wrap"><div id="progressBar"></div></div>
+    <div id="bootPercent"><span>SYSTEM BOOT</span><span id="percentText">0%</span></div>
+    <div id="bootStage">POWER CORE</div>
+    <div class="boot-controls">
+      <button id="soundButton">♫ SESİ AÇ</button>
+      <button id="skipButton">ATLA ↗</button>
     </div>
   </div>
-</section>
+</div>
 
-<header>
-  <div class="brand"><div class="brand-logo">C OS</div><div><h1>CYBER OS</h1><small>SMART DASHBOARD</small></div></div>
-  <div class="header-actions"><span class="status">● SYSTEM ONLINE</span><button class="btn" id="themeButton">Tema</button><button class="btn" id="fullButton">⛶ Tam ekran</button></div>
+<!-- İlk kullanımda tema seçimi -->
+<div id="themeChooser" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+  <div class="theme-box">
+    <div class="theme-kicker">CYBER OS PERSONALIZATION</div>
+    <h2 id="themeTitle">TEMA SEÇİMİ</h2>
+    <p>İki normal tema ve iki yılbaşı teması arasından seçimini yap.</p>
+    <div class="theme-options">
+      <button class="theme-option christmas" onclick="chooseTheme('blue')">
+        💠 NORMAL MAVİ
+        <small>CYBER CLASSIC · TURKUAZ</small>
+      </button>
+      <button class="theme-option purple" onclick="chooseTheme('purple')">
+        💜 NORMAL MOR
+        <small>PURPLE CYBER · MOR NEON</small>
+      </button>
+      <button class="theme-option christmas" onclick="chooseTheme('christmas-blue')">
+        🎄 YILBAŞI MAVİ
+        <small>KAR EFEKTLİ · CYBER CLASSIC</small>
+      </button>
+      <button class="theme-option purple" onclick="chooseTheme('christmas-purple')">
+        🎄 YILBAŞI MOR
+        <small>KAR EFEKTLİ · PURPLE CYBER</small>
+      </button>
+    </div>
+    <p class="theme-note">Seçimin bu cihazdaki tarayıcıda hatırlanır. İstediğinde üstteki Tema düğmesinden değiştirebilirsin.</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">C OS</div>
+    <div><h1>CYBER OS</h1><small>SMART DASHBOARD</small></div>
+  </div>
+  <div class="actions">
+    <span class="status">● SYSTEM ONLINE</span>
+    <button class="small-btn" id="changeTheme">Tema</button>
+    <button class="small-btn" id="fullscreenButton">⛶ Tam ekran</button>
+  </div>
 </header>
+
 <main>
-  <div class="dashboard">
+  <div class="grid">
     <section class="panel">
       <h2>LOCAL TIME · EUROPE / ISTANBUL</h2>
       <div class="clock" id="clock">--:--:--</div>
       <div class="date" id="date">Tarih yükleniyor...</div>
-      <div class="rule"></div><div class="note">Sistem saati otomatik güncellenir.</div>
+      <div class="clock-line"></div>
+      <div class="notice">Sistem saati otomatik güncellenir.</div>
     </section>
     <section class="panel">
       <h2>KARACABEY · BURSA / WEATHER</h2>
-      <div class="weather-main"><div><div class="temp" id="temp">--°</div><div class="description" id="desc">Hava durumu yükleniyor...</div></div><div class="weather-icon" id="icon">🌤️</div></div>
-      <div class="weather-meta"><span id="humidity">Nem: --%</span><span id="wind">Rüzgâr: -- km/sa</span></div>
-      <div class="forecast" id="forecast"><div class="day">Yükleniyor...</div></div>
-      <div class="note"><button class="btn" id="refresh">↻ Hava durumunu yenile</button> <span id="updated"></span></div>
+      <div class="weather-now">
+        <div>
+          <div class="temp" id="temperature">--°</div>
+          <div class="weather-desc" id="weatherDescription">Hava durumu yükleniyor...</div>
+        </div>
+        <div class="weather-icon" id="weatherIcon">🌤️</div>
+      </div>
+      <div class="weather-meta">
+        <span id="humidity">Nem: --%</span>
+        <span id="wind">Rüzgâr: -- km/sa</span>
+      </div>
+      <div class="forecast" id="forecast">
+        <div class="day">Yükleniyor...</div>
+      </div>
+      <div class="notice">
+        <button class="refresh" id="refreshWeather">↻ Hava durumunu yenile</button>
+        <span id="weatherUpdated"></span>
+      </div>
     </section>
   </div>
 </main>
-<footer>CYBER OS · Hava durumu verisi: Open-Meteo</footer>
+<footer class="footer">CYBER OS · PERSONAL SMART DASHBOARD · Hava durumu: Open-Meteo</footer>
 
 <script>
-const el=id=>document.getElementById(id);
-const validThemes=['blue','purple','holiday-blue','holiday-purple'];
-function setTheme(name){
-  if(!validThemes.includes(name))return;
-  document.body.dataset.theme=name;
-  try{localStorage.setItem('cyberThemeChoice',name)}catch(e){}
-  el('themes').classList.remove('open');
-}
-function openThemes(){el('themes').classList.add('open')}
-el('themeButton').addEventListener('click',openThemes);
-(function restoreTheme(){
-  try{const saved=localStorage.getItem('cyberThemeChoice');if(validThemes.includes(saved))document.body.dataset.theme=saved}catch(e){}
-})();
+const $ = id => document.getElementById(id);
 
-/* Tarayıcı sesi ilk dokunuştan sonra açabilir. */
-let soundOn=false,audio=null;
-function tone(freq=600,duration=.12,vol=.035){
-  if(!soundOn)return;
+/* Tema ayarları */
+function applyTheme(theme){
+  if(!['blue','purple','christmas-blue','christmas-purple'].includes(theme)) return;
+  document.body.dataset.theme = theme;
+}
+function chooseTheme(theme){
+  applyTheme(theme);
+  try{localStorage.setItem('cyberOSTheme',theme);}catch(e){}
+  $('themeChooser').classList.remove('show');
+}
+function showThemeChooser(){
+  let saved=null;
+  try{saved=localStorage.getItem('cyberOSTheme');}catch(e){}
+  if(['blue','purple','christmas-blue','christmas-purple'].includes(saved)){
+    applyTheme(saved);
+    $('themeChooser').classList.remove('show');
+  }else{
+    $('themeChooser').classList.add('show');
+  }
+}
+$('changeTheme').addEventListener('click',()=> $('themeChooser').classList.add('show'));
+
+/* Açılış sesi: tarayıcı ses için kullanıcı etkileşimi isteyebilir. */
+let soundEnabled=false;
+let audioContext=null;
+function playTone(freq=620,duration=.12,volume=.045){
+  if(!soundEnabled) return;
   try{
-    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-    if(audio.state==='suspended')audio.resume();
-    const oscillator=audio.createOscillator(),gain=audio.createGain();
-    oscillator.type='sine';oscillator.frequency.value=freq;
-    gain.gain.setValueAtTime(vol,audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-    oscillator.connect(gain);gain.connect(audio.destination);
-    oscillator.start();oscillator.stop(audio.currentTime+duration);
+    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==='suspended') audioContext.resume();
+    const osc=audioContext.createOscillator();
+    const gain=audioContext.createGain();
+    osc.type='sine';osc.frequency.value=freq;
+    gain.gain.setValueAtTime(volume,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+    osc.connect(gain);gain.connect(audioContext.destination);
+    osc.start();osc.stop(audioContext.currentTime+duration);
   }catch(e){}
 }
-el('sound').addEventListener('click',()=>{
-  soundOn=!soundOn;el('sound').textContent=soundOn?'♫ SES AÇIK':'♫ SESİ AÇ';
-  if(soundOn){tone(660,.18);setTimeout(()=>tone(880,.2),150)}
+$('soundButton').addEventListener('click',()=>{
+  soundEnabled=!soundEnabled;
+  $('soundButton').textContent=soundEnabled?'♫ SES AÇIK':'♫ SESİ AÇ';
+  if(soundEnabled){playTone(660,.18);setTimeout(()=>playTone(880,.2),130);}
 });
 
-/* Tek açılış akışı: tamamlanınca bir kez tema seçimini gösterir. */
-(function startBoot(){
-  let value=0,ended=false;
-  const steps=[[0,'POWER CORE'],[18,'MEMORY SCAN'],[38,'NETWORK LINK'],[58,'INTERFACE LOAD'],[80,'SECURITY CHECK'],[96,'SYSTEM ONLINE']];
-  let last='';
-  const timer=setInterval(()=>{
-    if(ended){clearInterval(timer);return}
-    value=Math.min(100,value+1.5+Math.random()*2.8);
-    el('progress').style.width=value+'%';el('percent').textContent=Math.floor(value)+'%';
-    const step=[...steps].reverse().find(item=>value>=item[0]);
-    if(step&&step[1]!==last){last=step[1];el('stage').textContent=last;tone(440+value*3,.07,.02)}
-    if(value>=100){clearInterval(timer);finish()}
-  },105);
+/* Açılış animasyonu ve yükleme aşamaları */
+(function bootSequence(){
+  const stages=[
+    {at:0,text:'POWER CORE'},
+    {at:18,text:'MEMORY SCAN'},
+    {at:36,text:'NETWORK LINK'},
+    {at:55,text:'INTERFACE LOAD'},
+    {at:76,text:'SECURITY CHECK'},
+    {at:94,text:'SYSTEM ONLINE'}
+  ];
+  let progress=0,finished=false;
   function finish(){
-    if(ended)return;ended=true;
-    el('progress').style.width='100%';el('percent').textContent='100%';el('stage').textContent='SYSTEM ONLINE';
-    tone(880,.22);
+    if(finished)return;
+    finished=true;
+    $('progressBar').style.width='100%';
+    $('percentText').textContent='100%';
+    $('bootStage').textContent='SYSTEM ONLINE';
+    playTone(880,.22);
     setTimeout(()=>{
-      el('boot').classList.add('hide');
+      $('bootScreen').classList.add('done');
       setTimeout(()=>{
-        el('boot').style.display='none';
-        let saved=null;try{saved=localStorage.getItem('cyberThemeChoice')}catch(e){}
-        if(!validThemes.includes(saved))openThemes();
-      },680);
-    },350);
+        $('bootScreen').style.display='none';
+        showThemeChooser();
+      },750);
+    },500);
   }
-  el('skip').addEventListener('click',()=>{clearInterval(timer);finish()});
+  const timer=setInterval(()=>{
+    if(finished){clearInterval(timer);return;}
+    progress=Math.min(100,progress+Math.random()*3.2+1.1);
+    $('progressBar').style.width=progress+'%';
+    $('percentText').textContent=Math.floor(progress)+'%';
+    const stage=[...stages].reverse().find(s=>progress>=s.at);
+    if(stage && $('bootStage').textContent!==stage.text){
+      $('bootStage').textContent=stage.text;
+      playTone(420+Math.floor(progress*3),.07,.025);
+    }
+    if(progress>=100){clearInterval(timer);finish();}
+  },115);
+  $('skipButton').addEventListener('click',()=>{clearInterval(timer);finish();});
+  // Ses düğmesi veya ekrana ilk dokunuş tarayıcıda ses izni sağlayabilir.
 })();
 
-/* Canlı saat */
+/* Saat ve tarih */
 function updateClock(){
   const now=new Date();
-  el('clock').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
-  el('date').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  $('clock').textContent=new Intl.DateTimeFormat('tr-TR',{
+    timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+  }).format(now);
+  $('date').textContent=new Intl.DateTimeFormat('tr-TR',{
+    timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'
+  }).format(now);
 }
 updateClock();setInterval(updateClock,1000);
 
-/* Karacabey hava durumu ve 5 günlük tahmin */
-const codes={0:['Açık','☀️'],1:['Az bulutlu','🌤️'],2:['Parçalı bulutlu','⛅'],3:['Kapalı','☁️'],45:['Sisli','🌫️'],48:['Sisli','🌫️'],51:['Hafif çiseleme','🌦️'],53:['Çiseleme','🌦️'],55:['Yoğun çiseleme','🌧️'],61:['Hafif yağmur','🌦️'],63:['Yağmur','🌧️'],65:['Kuvvetli yağmur','🌧️'],71:['Hafif kar','🌨️'],73:['Kar','🌨️'],75:['Yoğun kar','❄️'],80:['Sağanak','🌦️'],81:['Sağanak yağış','🌧️'],82:['Kuvvetli sağanak','⛈️'],95:['Gök gürültülü','⛈️'],96:['Dolu ihtimali','⛈️'],99:['Kuvvetli fırtına','⛈️']};
-function weather(code){return codes[code]||['Değişken','🌤️']}
+/* Hava durumu */
+const weatherNames={
+  0:['Açık','☀️'],1:['Az bulutlu','🌤️'],2:['Parçalı bulutlu','⛅'],3:['Kapalı','☁️'],
+  45:['Sisli','🌫️'],48:['Sisli','🌫️'],51:['Hafif çiseleme','🌦️'],53:['Çiseleme','🌦️'],
+  55:['Yoğun çiseleme','🌧️'],61:['Hafif yağmur','🌦️'],63:['Yağmur','🌧️'],65:['Kuvvetli yağmur','🌧️'],
+  71:['Hafif kar','🌨️'],73:['Kar','🌨️'],75:['Yoğun kar','❄️'],80:['Sağanak','🌦️'],
+  81:['Sağanak yağış','🌧️'],82:['Kuvvetli sağanak','⛈️'],95:['Gök gürültülü','⛈️'],
+  96:['Dolu ihtimali','⛈️'],99:['Kuvvetli fırtına','⛈️']
+};
+function weatherInfo(code){return weatherNames[code]||['Değişken','🌤️'];}
 async function loadWeather(){
-  el('desc').textContent='Hava durumu yükleniyor...';
+  $('weatherDescription').textContent='Hava durumu yükleniyor...';
   try{
     const url='https://api.open-meteo.com/v1/forecast?latitude=40.2167&longitude=28.3611&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FIstanbul&forecast_days=5';
-    const response=await fetch(url);if(!response.ok)throw Error('weather');
-    const data=await response.json(),c=data.current,w=weather(c.weather_code);
-    el('temp').textContent=Math.round(c.temperature_2m)+'°';
-    el('desc').textContent=w[0]+' · Hissedilen '+Math.round(c.apparent_temperature)+'°';
-    el('icon').textContent=w[1];el('humidity').textContent='Nem: '+c.relative_humidity_2m+'%';el('wind').textContent='Rüzgâr: '+Math.round(c.wind_speed_10m)+' km/sa';
-    const days=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];el('forecast').innerHTML='';
+    const response=await fetch(url);
+    if(!response.ok)throw new Error('Weather request failed');
+    const data=await response.json();
+    const current=data.current;
+    const info=weatherInfo(current.weather_code);
+    $('temperature').textContent=Math.round(current.temperature_2m)+'°';
+    $('weatherDescription').textContent=info[0]+' · Hissedilen '+Math.round(current.apparent_temperature)+'°';
+    $('weatherIcon').textContent=info[1];
+    $('humidity').textContent='Nem: '+current.relative_humidity_2m+'%';
+    $('wind').textContent='Rüzgâr: '+Math.round(current.wind_speed_10m)+' km/sa';
+    const names=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+    $('forecast').innerHTML='';
     data.daily.time.forEach((date,i)=>{
-      const day=new Date(date+'T12:00:00'),info=weather(data.daily.weather_code[i]),card=document.createElement('div');
+      const d=new Date(date+'T12:00:00');
+      const wi=weatherInfo(data.daily.weather_code[i]);
+      const card=document.createElement('div');
       card.className='day';
-      const name=i===0?'Bugün':days[day.getDay()];
-      card.innerHTML='<div class="day-name">'+name+'</div><div class="day-icon">'+info[1]+'</div><div class="day-temp">'+Math.round(data.daily.temperature_2m_max[i])+'° / '+Math.round(data.daily.temperature_2m_min[i])+'°</div>';
-      el('forecast').appendChild(card);
+      card.innerHTML='<div class="day-name">'+(i===0?'Bugün':names[d.getDay()])+'</div>'+
+        '<div class="day-icon">'+wi[1]+'</div>'+
+        '<div class="day-temp">'+Math.round(data.daily.temperature_2m_max[i])+'° / '+Math.round(data.daily.temperature_2m_min[i])+'°</div>';
+      $('forecast').appendChild(card);
     });
-    el('updated').textContent='Güncellendi: '+new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
-  }catch(e){
-    el('desc').textContent='Hava durumu alınamadı. İnternet bağlantını kontrol et.';
-    el('icon').textContent='📡';el('forecast').innerHTML='<div class="day" style="grid-column:1/-1">Tahmin şu anda yüklenemiyor.</div>';
+    $('weatherUpdated').textContent=' · Güncellendi: '+new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+  }catch(error){
+    $('weatherDescription').textContent='Hava durumu alınamadı. İnternet bağlantını kontrol et.';
+    $('weatherIcon').textContent='📡';
+    $('forecast').innerHTML='<div class="day" style="grid-column:1/-1">Tahmin şu anda yüklenemiyor.</div>';
   }
 }
-el('refresh').addEventListener('click',loadWeather);loadWeather();setInterval(loadWeather,900000);
-el('fullButton').addEventListener('click',async()=>{
-  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}
+$('refreshWeather').addEventListener('click',loadWeather);
+loadWeather();setInterval(loadWeather,15*60*1000);
+
+/* Tam ekran */
+$('fullscreenButton').addEventListener('click',async()=>{
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){}
 });
 </script>
 </body>
