@@ -200,4 +200,52 @@ async function loadWeather(){
   const dayNames=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
   $("forecast").innerHTML="";
   data.daily.time.forEach((date,i)=>{
-   const d=new Date(date+"T12:00:00"),wi=weatherInfo(data.daily.weather_code[
+   const d=new Date(date+"T12:00:00"),wi=weatherInfo(  data.daily.time.forEach((date,i)=>{
+   const d=new Date(date+"T12:00:00");
+   const wi=weatherInfo(data.daily.weather_code[i]);
+   const card=document.createElement("div");
+   card.className="day";
+
+   const label=document.createElement("div");
+   label.className="day-name";
+   label.textContent=i===0?"Bugün":dayNames[d.getDay()];
+
+   const icon=document.createElement("div");
+   icon.className="day-icon";
+   icon.textContent=wi[1];
+
+   const temp=document.createElement("div");
+   temp.className="day-temp";
+   temp.textContent=Math.round(data.daily.temperature_2m_max[i])+"° / "+
+                    Math.round(data.daily.temperature_2m_min[i])+"°";
+
+   card.append(label,icon,temp);
+   $("forecast").appendChild(card);
+  });
+
+  $("weatherUpdated").textContent=" · Güncellendi";
+
+ }catch(error){
+  $("weatherDescription").textContent="Hava durumu alınamadı.";
+  $("weatherIcon").textContent="⚠️";
+  $("humidity").textContent="Nem: --%";
+  $("wind").textContent="Rüzgâr: -- km/sa";
+  $("forecast").textContent="Tahmin yüklenemedi.";
+ }
+}
+
+$("refreshWeather").addEventListener("click",loadWeather);
+loadWeather();
+setInterval(loadWeather,30*60*1000);
+
+$("fullscreenButton").addEventListener("click",()=>{
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.();
+ }else{
+  document.exitFullscreen?.();
+ }
+});
+
+</script>
+</body>
+</html>
