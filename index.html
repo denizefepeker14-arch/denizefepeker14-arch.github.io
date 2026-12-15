@@ -58,7 +58,16 @@ button{font:inherit;cursor:pointer}
 .footer .soon{color:var(--cyan);font-size:11px;letter-spacing:4px}
 .footer h2{margin:9px 0;color:#fff;letter-spacing:3px;text-shadow:0 0 12px var(--cyan);font-size:25px}
 .footer small{color:var(--muted);letter-spacing:1px}
-@media(max-width:520px){.wrap{width:calc(100% - 20px);padding-top:12px}.hero{padding:20px 10px}.forecast{grid-template-columns:repeat(5,minmax(0,1fr))}.day{font-size:10px}.panel{padding:15px}}
+
+/* İlk açılış tema seçimi ve üst tema düğmesi */
+.theme-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,8,16,.88);backdrop-filter:blur(9px)}
+.theme-modal.show{display:flex}
+.theme-box{width:min(430px,100%);padding:24px;border:1px solid var(--cyan);border-radius:20px;background:#0b1b2b;box-shadow:0 0 28px #39f2df33;text-align:center}
+.theme-box h2{margin:0 0 8px;color:var(--cyan);letter-spacing:2px}
+.theme-box p{color:var(--muted);font-size:13px;margin:0 0 18px}
+.theme-box .theme-row{display:grid;grid-template-columns:1fr 1fr}
+.theme-box .btn{min-width:0}
+@media(max-width:520px){.wrap{width:calc(100% - 20px);padding-top:12px}.hero{padding:20px 10px}.forecast{grid-template-columns:repeat(5,minmax(0,1fr))}.day{font-size:10px}.panel{padding:15px}.theme-box{padding:19px}}
 </style>
 </head>
 <body>
@@ -75,11 +84,29 @@ button{font:inherit;cursor:pointer}
     </div>
   </div>
 </div>
+
+<!-- İlk açılışta tema seçimi; üstteki düğmeyle tekrar açılabilir -->
+<div class="theme-modal" id="themeModal">
+  <div class="theme-box">
+    <h2>TEMA SEÇ</h2>
+    <p>Cyber OS için görünümünü seç. Seçiminden sonra ana ekran açılacak.</p>
+    <div class="theme-row">
+      <button class="btn" data-theme="blue">Normal Mavi</button>
+      <button class="btn" data-theme="purple">Normal Mor</button>
+      <button class="btn" data-theme="christmas">Yılbaşı Mavi</button>
+      <button class="btn" data-theme="christmas purple">Yılbaşı Mor</button>
+    </div>
+  </div>
+</div>
+
 <main class="wrap">
   <header class="top">
     <div class="brand">◈ CYBER OS</div>
     <div class="status">● SYSTEM ONLINE</div>
-    <button class="btn" id="fullBtn">⛶ Tam ekran</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="themeBtn">🎨 TEMA</button>
+      <button class="btn" id="fullBtn">⛶ Tam ekran</button>
+    </div>
   </header>
   <section class="hero">
     <div class="section-title">LOCAL SYSTEM TIME</div>
@@ -112,44 +139,115 @@ button{font:inherit;cursor:pointer}
     <small>CYBER OS ARTIFICIAL INTELLIGENCE</small>
   </footer>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
+
 function updateClock(){
  const now=new Date();
  $('clock').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
  $('date').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
 }
 updateClock();setInterval(updateClock,1000);
-function finishBoot(){ $('bar').style.width='100%';$('percent').textContent='SYSTEM ONLINE · 100%';$('bootText').textContent='WELCOME TO CYBER OS';setTimeout(()=>$('boot').classList.add('hide'),350);}
+
+let bootFinished=false;
+function finishBoot(){
+ if(bootFinished)return;
+ bootFinished=true;
+ $('bar').style.width='100%';
+ $('percent').textContent='SYSTEM ONLINE · 100%';
+ $('bootText').textContent='WELCOME TO CYBER OS';
+ setTimeout(()=>{
+   $('boot').classList.add('hide');
+   if(!localStorage.getItem('cyberos-theme')) openThemePicker();
+ },350);
+}
 let progress=0;
-const bootTimer=setInterval(()=>{progress=Math.min(100,progress+2);$('bar').style.width=progress+'%';$('percent').textContent='SYSTEM STARTING · '+progress+'%';if(progress>=100){clearInterval(bootTimer);finishBoot();}},110);
+const bootTimer=setInterval(()=>{
+ progress=Math.min(100,progress+2);
+ $('bar').style.width=progress+'%';
+ $('percent').textContent='SYSTEM STARTING · '+progress+'%';
+ if(progress>=100){clearInterval(bootTimer);finishBoot();}
+},110);
 $('skipBtn').addEventListener('click',()=>{clearInterval(bootTimer);finishBoot();});
-let audioOn=false, audioCtx;
+
+let audioOn=false,audioCtx;
 $('soundBtn').addEventListener('click',()=>{
  try{
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   audioCtx.resume();audioOn=!audioOn;
   $('soundBtn').textContent=audioOn?'♫ SESİ KAPAT':'♫ SESİ AÇ';
-  if(audioOn){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(520,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(880,audioCtx.currentTime+.22);g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.08,audioCtx.currentTime+.03);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.35);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.36);}
+  if(audioOn){
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type='sine';o.frequency.setValueAtTime(520,audioCtx.currentTime);
+   o.frequency.exponentialRampToValueAtTime(880,audioCtx.currentTime+.22);
+   g.gain.setValueAtTime(.0001,audioCtx.currentTime);
+   g.gain.exponentialRampToValueAtTime(.08,audioCtx.currentTime+.03);
+   g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.35);
+   o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.36);
+  }
  }catch(e){$('soundBtn').textContent='SES DESTEKLENMİYOR';}
 });
-document.querySelectorAll('[data-theme]').forEach(btn=>btn.addEventListener('click',()=>setTheme(btn.dataset.theme)));
-function setTheme(theme){document.body.classList.remove('purple','christmas');theme.split(' ').forEach(x=>{if(x)document.body.classList.add(x)});localStorage.setItem('cyberos-theme',theme);if(theme.includes('christmas'))startSnow();else stopSnow();}
-setTheme(localStorage.getItem('cyberos-theme')||'blue');
-$('fullBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){}});
+
 let snowTimer;
-function startSnow(){if(snowTimer)return;snowTimer=setInterval(()=>{const s=document.createElement('div');s.className='snow';s.textContent='❄';s.style.left=Math.random()*100+'vw';s.style.fontSize=(10+Math.random()*13)+'px';s.style.animationDuration=(5+Math.random()*5)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),11000);},350);}
+function startSnow(){
+ if(snowTimer)return;
+ snowTimer=setInterval(()=>{
+  const s=document.createElement('div');s.className='snow';s.textContent='❄';
+  s.style.left=Math.random()*100+'vw';s.style.fontSize=(10+Math.random()*13)+'px';
+  s.style.animationDuration=(5+Math.random()*5)+'s';document.body.appendChild(s);
+  setTimeout(()=>s.remove(),11000);
+ },350);
+}
 function stopSnow(){clearInterval(snowTimer);snowTimer=null;document.querySelectorAll('.snow').forEach(x=>x.remove());}
+
+function setTheme(theme){
+ document.body.classList.remove('purple','christmas');
+ theme.split(' ').forEach(x=>{if(x)document.body.classList.add(x)});
+ localStorage.setItem('cyberos-theme',theme);
+ if(theme.includes('christmas'))startSnow();else stopSnow();
+}
+function openThemePicker(){$('themeModal').classList.add('show');}
+function closeThemePicker(){$('themeModal').classList.remove('show');}
+
+document.querySelectorAll('[data-theme]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  setTheme(btn.dataset.theme);
+  closeThemePicker();
+ });
+});
+$('themeBtn').addEventListener('click',openThemePicker);
+
+/* Daha önce tema seçilmişse kaydedilen temayı yükle; ilk ziyarette seçim ekranı açılır */
+const savedTheme=localStorage.getItem('cyberos-theme');
+if(savedTheme)setTheme(savedTheme);
+
+$('fullBtn').addEventListener('click',async()=>{
+ try{
+  if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch(e){}
+});
+
 async function loadWeather(){
  const url='https://api.open-meteo.com/v1/forecast?latitude=40.215&longitude=28.361&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=Europe%2FIstanbul';
  const names={0:'Açık',1:'Çoğunlukla açık',2:'Parçalı bulutlu',3:'Kapalı',45:'Sisli',48:'Yoğun sis',51:'Hafif çisenti',53:'Çisenti',55:'Yoğun çisenti',61:'Hafif yağmur',63:'Yağmurlu',65:'Kuvvetli yağmur',71:'Hafif kar',73:'Kar yağışlı',75:'Kuvvetli kar',80:'Sağanak',81:'Sağanak yağmur',82:'Kuvvetli sağanak',95:'Gök gürültülü'};
  try{
-  const r=await fetch(url);if(!r.ok)throw Error();const d=await r.json();
+  const r=await fetch(url);
+  if(!r.ok)throw Error('Weather request failed');
+  const d=await r.json();
   $('temp').textContent=Math.round(d.current.temperature_2m)+'°C';
   $('weatherDesc').textContent=(names[d.current.weather_code]||'Değişken')+' · Hissedilen '+Math.round(d.current.apparent_temperature)+'°C';
   $('forecast').innerHTML='';
-  d.daily.time.forEach((date,i)=>{const el=document.createElement('div');el.className='day';const day=new Intl.DateTimeFormat('tr-TR',{weekday:'short',timeZone:'Europe/Istanbul'}).format(new Date(date+'T12:00:00'));el.innerHTML='<span>'+day+'</span><b>'+Math.round(d.daily.temperature_2m_max[i])+'°</b><span>'+Math.round(d.daily.temperature_2m_min[i])+'°</span>'; $('forecast').appendChild(el);});
- }catch(e){$('weatherDesc').textContent='Hava durumu alınamadı. İnternet bağlantını kontrol et.';}
+  d.daily.time.forEach((date,i)=>{
+   const el=document.createElement('div');el.className='day';
+   const day=new Intl.DateTimeFormat('tr-TR',{weekday:'short',timeZone:'Europe/Istanbul'}).format(new Date(date+'T12:00:00'));
+   el.innerHTML='<span>'+day+'</span><b>'+Math.round(d.daily.temperature_2m_max[i])+'°</b><span>'+Math.round(d.daily.temperature_2m_min[i])+'°</span>';
+   $('forecast').appendChild(el);
+  });
+ }catch(e){
+  $('weatherDesc').textContent='Hava durumu alınamadı. İnternet bağlantını kontrol et.';
+ }
 }
 loadWeather();setInterval(loadWeather,30*60*1000);
 </script>
